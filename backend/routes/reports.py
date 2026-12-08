@@ -141,7 +141,12 @@ def create_pollution_report(
         entity_type="pollution_report",
         entity_id=report.id,
         user_id=current_user.id if current_user else None,
-        details=f"Reported {report.location_name} (severity {report.severity_score})",
+        details=(
+            f"Report #{report.id} at {report.location_name} "
+            f"(lat={report.latitude}, lng={report.longitude}, "
+            f"category={ai_row.primary_category}, conf={round(ai_row.confidence * 100)}%, "
+            f"severity={report.severity_score}/10) | Desc: {report.description}"
+        ),
     )
 
     return (

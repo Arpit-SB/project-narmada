@@ -10,6 +10,8 @@ env/
 *.sqlite3
 backend/uploads/*
 !backend/uploads/.gitkeep
+backend/logs/*
+!backend/logs/.gitkeep
 
 # Node / Frontend
 frontend/node_modules/

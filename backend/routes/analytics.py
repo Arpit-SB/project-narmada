@@ -103,11 +103,16 @@ def export_environmental_pdf(
         readings_q = readings_q.filter(WaterReading.station_name.ilike(pattern))
         recs_q = recs_q.filter(Recommendation.location_name.ilike(pattern))
 
+    filtered_reports = reports_q.order_by(PollutionReport.report_date.desc()).all()
+    filtered_hotspots = hotspots_q.all()
+    filtered_readings = readings_q.all()
+    filtered_recs = recs_q.all()
+
     pdf_bytes = generate_environmental_pdf(
-        reports=reports_q.order_by(PollutionReport.report_date.desc()).all(),
-        hotspots=hotspots_q.all(),
-        readings=readings_q.all(),
-        recommendations=recs_q.all(),
+        reports=filtered_reports,
+        hotspots=filtered_hotspots,
+        readings=filtered_readings,
+        recommendations=filtered_recs,
         location_filter=location,
     )
 
@@ -116,7 +121,11 @@ def export_environmental_pdf(
         action="pdf_exported",
         entity_type="report_pdf",
         user_id=current_user.id if current_user else None,
-        details=f"Exported environmental PDF (location={location or 'all'})",
+        details=(
+            f"Generated PDF dossier (scope={location or 'all'}, "
+            f"reports={len(filtered_reports)}, hotspots={len(filtered_hotspots)}, "
+            f"readings={len(filtered_readings)}, size_bytes={len(pdf_bytes)})"
+        ),
     )
 
     return Response(
