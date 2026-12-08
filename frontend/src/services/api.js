@@ -1,12 +1,14 @@
-const DEFAULT_GITHUB_PAGES_API =
-  typeof window !== "undefined" && window.location.hostname.endsWith("github.io")
-    ? "http://127.0.0.1:8000"
-    : "";
+const isLocalDevHost =
+  typeof window !== "undefined" &&
+  (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+
+const DEFAULT_HOSTED_API =
+  typeof window !== "undefined" && !isLocalDevHost ? "http://127.0.0.1:8000" : "";
 
 const API_BASE = (
   (typeof window !== "undefined" && localStorage.getItem("riversentry_api_url")) ||
   import.meta.env.VITE_API_URL ||
-  DEFAULT_GITHUB_PAGES_API
+  DEFAULT_HOSTED_API
 ).replace(/\/+$/, "");
 
 function getAuthHeaders(extra = {}) {
