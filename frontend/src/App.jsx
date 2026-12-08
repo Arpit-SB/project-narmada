@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./services/authContext";
 import { Layout } from "./components/Layout";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { RiverineBackground } from "./components/RiverineBackground";
 import { DashboardPage } from "./dashboard/DashboardPage";
 import { PollutionMapPage } from "./maps/PollutionMapPage";
 import { DetectionPage } from "./pages/DetectionPage";
@@ -14,8 +15,11 @@ import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
 
 export default function App() {
+  const [videoReady, setVideoReady] = useState(false);
+
   return (
     <AuthProvider>
+      <RiverineBackground onVideoReady={() => setVideoReady(true)} />
       <BrowserRouter basename={import.meta.env.BASE_URL}>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
@@ -24,7 +28,7 @@ export default function App() {
           <Route
             path="/*"
             element={
-              <Layout>
+              <Layout videoReady={videoReady}>
                 <Routes>
                   <Route path="/" element={<DashboardPage />} />
                   <Route path="/detect" element={<DetectionPage />} />
