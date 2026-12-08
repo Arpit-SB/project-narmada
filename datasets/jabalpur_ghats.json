@@ -1,0 +1,44 @@
+[
+  {
+    "name": "Gwarighat",
+    "latitude": 23.1095,
+    "longitude": 79.9277,
+    "zone": "Central Urban Ghat",
+    "notes": "High daily footfall and ritual offerings"
+  },
+  {
+    "name": "Bhedaghat (Dhuandhar)",
+    "latitude": 23.1286,
+    "longitude": 79.8004,
+    "zone": "Marble Rocks Tourism Zone",
+    "notes": "Major tourist boating and waterfall stretch"
+  },
+  {
+    "name": "Tilwara Ghat",
+    "latitude": 23.1128,
+    "longitude": 79.8825,
+    "zone": "Bridge & Ritual Ghat",
+    "notes": "Bridge crossing and seasonal immersion point"
+  },
+  {
+    "name": "Lamheta Ghat",
+    "latitude": 23.1252,
+    "longitude": 79.8471,
+    "zone": "Agricultural & Semi-Urban Bank",
+    "notes": "Adjacent farmlands and shallow river bank"
+  },
+  {
+    "name": "Jilahari Ghat",
+    "latitude": 23.1068,
+    "longitude": 79.9395,
+    "zone": "Urban Storm-Drain Confluence",
+    "notes": "Receives urban stormwater drainage"
+  },
+  {
+    "name": "Bargi Dam Reservoir",
+    "latitude": 22.9424,
+    "longitude": 79.9219,
+    "zone": "Upstream Reference Station",
+    "notes": "Upstream baseline reference reservoir"
+  }
+]

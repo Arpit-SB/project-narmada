@@ -1,0 +1,7 @@
+station_name,latitude,longitude,ph,dissolved_oxygen,turbidity,temperature,is_simulated,reading_date
+Bargi Dam Reservoir,22.9424,79.9219,7.5,7.9,4.2,22.0,true,2026-12-01T09:00:00Z
+Bhedaghat (Dhuandhar),23.1286,79.8004,7.4,7.3,7.5,23.1,true,2026-12-02T09:00:00Z
+Lamheta Ghat,23.1252,79.8471,7.3,6.8,11.2,24.0,true,2026-12-03T09:00:00Z
+Tilwara Ghat,23.1128,79.8825,7.2,6.2,16.4,24.8,true,2026-12-04T09:00:00Z
+Gwarighat,23.1095,79.9277,6.8,4.3,29.5,26.0,true,2026-12-05T09:00:00Z
+Jilahari Ghat,23.1068,79.9395,8.7,3.8,44.5,26.8,true,2026-12-06T09:00:00Z
