@@ -8,6 +8,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from sqlalchemy.orm import Session, joinedload
 
+from ai_engine.hotspot_analysis.drift_predictor import RiverDriftPredictor
 from ai_engine.pollution_detection.detector import PollutionDetector, VISUAL_DETECTION_DISCLAIMER
 from backend.config import settings
 from backend.database.connection import get_db
@@ -20,6 +21,7 @@ from backend.services.hotspot_sync import refresh_hotspots_and_recommendations
 
 router = APIRouter(prefix="/api", tags=["Pollution Reports & AI Detection"])
 detector = PollutionDetector(model_path=settings.YOLO_MODEL_PATH)
+drift_predictor = RiverDriftPredictor()
 
 ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 
@@ -234,3 +236,63 @@ def update_report_status(
         .filter(PollutionReport.id == report_id)
         .first()
     )
+
+
+@router.get("/reports/{report_id}/predict-location")
+def predict_waste_current_location(
+    report_id: int,
+    flow_speed_mps: float = Query(default=0.85, ge=0.1, le=5.0),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("authority", "admin")),
+):
+    """Predict the current downstream location of reported waste based on assumed river speed & elapsed time."""
+    report = db.query(PollutionReport).filter(PollutionReport.id == report_id).first()
+    if not report:
+        raise HTTPException(status_code=404, detail="Pollution report not found")
+
+    if report.status == "resolved":
+        raise HTTPException(
+            status_code=400,
+            detail="Location prediction is disabled because this waste report is already marked resolved.",
+        )
+
+    prediction = drift_predictor.predict_location(
+        latitude=report.latitude,
+        longitude=report.longitude,
+        report_date=report.report_date,
+        flow_speed_mps=flow_speed_mps,
+        ghats=JABALPUR_GHATS,
+    )
+
+    log_activity(
+        db,
+        action="waste_drift_predicted",
+        entity_type="pollution_report",
+        entity_id=report.id,
+        user_id=current_user.id,
+        details=(
+            f"Predicted drift for Report #{report.id} at {flow_speed_mps} m/s: "
+            f"({prediction.predicted_latitude}, {prediction.predicted_longitude}) "
+            f"after {prediction.elapsed_hours}h ({prediction.distance_km} km)"
+        ),
+    )
+
+    return {
+        "report_id": report.id,
+        "location_name": report.location_name,
+        "status": report.status,
+        "report_date": report.report_date,
+        "original_latitude": prediction.original_latitude,
+        "original_longitude": prediction.original_longitude,
+        "predicted_latitude": prediction.predicted_latitude,
+        "predicted_longitude": prediction.predicted_longitude,
+        "flow_speed_mps": prediction.flow_speed_mps,
+        "flow_speed_kmh": round(prediction.flow_speed_mps * 3.6, 2),
+        "elapsed_hours": prediction.elapsed_hours,
+        "distance_meters": prediction.distance_meters,
+        "distance_km": prediction.distance_km,
+        "bearing_deg": prediction.bearing_deg,
+        "nearest_ghat": prediction.nearest_ghat,
+        "is_simulated": True,
+        "disclaimer": prediction.disclaimer,
+    }

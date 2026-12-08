@@ -1,8 +1,10 @@
 """Unit tests for RiverSentry AI Engine modules."""
 
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from PIL import Image
 
+from ai_engine.hotspot_analysis.drift_predictor import RiverDriftPredictor
 from ai_engine.hotspot_analysis.scorer import HotspotScorer
 from ai_engine.pollution_detection.detector import PollutionDetector
 from ai_engine.water_quality.analyzer import WaterQualityAnalyzer
@@ -34,6 +36,7 @@ def test_hotspot_scorer_ranking():
 def test_pollution_detector_fallback(tmp_path: Path):
     img_path = tmp_path / "sample_river.png"
     img = Image.new("RGB", (320, 240), color=(30, 120, 180))
+    # Draw a bright orange/red patch simulating a floating plastic bottle
     for x in range(100, 150):
         for y in range(80, 130):
             img.putpixel((x, y), (240, 70, 30))
@@ -44,3 +47,20 @@ def test_pollution_detector_fallback(tmp_path: Path):
     assert result.waste_count >= 1
     assert 0.0 <= result.confidence <= 1.0
     assert "cannot detect dissolved chemicals" in result.disclaimer.lower()
+
+
+def test_river_drift_predictor():
+    predictor = RiverDriftPredictor()
+    now = datetime.now(timezone.utc)
+    two_hours_ago = now - timedelta(hours=2)
+    res = predictor.predict_location(
+        latitude=23.1095,
+        longitude=79.9277,
+        report_date=two_hours_ago,
+        flow_speed_mps=1.0,
+        now=now,
+    )
+    assert res.distance_meters == 7200.0
+    assert res.elapsed_hours == 2.0
+    assert res.predicted_longitude < 79.9277
+    assert res.predicted_latitude > 23.1095

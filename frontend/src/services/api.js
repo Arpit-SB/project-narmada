@@ -95,6 +95,9 @@ export const api = {
       body: JSON.stringify({ status }),
     }),
 
+  predictWasteLocation: (reportId, flowSpeedMps = 0.85) =>
+    request(`/api/reports/${reportId}/predict-location?flow_speed_mps=${encodeURIComponent(flowSpeedMps)}`),
+
   // Module 2: Hotspots
   getHotspots: () => request("/api/hotspots"),
 
