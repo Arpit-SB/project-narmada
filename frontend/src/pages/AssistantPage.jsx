@@ -45,11 +45,11 @@ export function AssistantPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-          <Bot className="h-6 w-6 text-teal-600" />
+        <h1 className="text-2xl font-bold text-[#F5FAF6] flex items-center gap-2">
+          <Bot className="h-6 w-6 text-[#88DECC]" />
           Module 5: Environmental AI Assistant
         </h1>
-        <p className="text-sm text-slate-600 mt-1">
+        <p className="text-sm text-[#ECF1EF]/85 mt-1">
           Grounded environmental assistant powered by live RiverSentry reports, hotspots, and water-quality records.
         </p>
       </div>

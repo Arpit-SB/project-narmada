@@ -48,11 +48,11 @@ export function PollutionMapPage() {
     <div className="space-y-5">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-            <MapPin className="h-6 w-6 text-narmada-700" />
+          <h1 className="text-2xl font-bold text-[#F5FAF6] flex items-center gap-2">
+            <MapPin className="h-6 w-6 text-[#88DECC]" />
             Smart Narmada Pollution & Hotspot Map
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-[#ECF1EF]/85 mt-1">
             Interactive Jabalpur river basin view showing reported incidents and density-weighted hotspots.
           </p>
         </div>
@@ -68,6 +68,7 @@ export function PollutionMapPage() {
         </label>
       </div>
 
+      {/* Filters */}
       <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-3">
         <div>
           <label className="block text-xs font-semibold text-slate-500 mb-1 flex items-center gap-1">
@@ -125,6 +126,7 @@ export function PollutionMapPage() {
         </div>
       </div>
 
+      {/* Map + Hotspot Sidebar */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
           <div className="h-[480px] w-full">
@@ -194,6 +196,7 @@ export function PollutionMapPage() {
           </div>
         </div>
 
+        {/* Hotspot Ranking */}
         <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3 max-h-[480px] overflow-y-auto">
           <h2 className="text-base font-bold text-slate-900">Hotspot Priority Ranking</h2>
           {hotspots.map((hs) => (

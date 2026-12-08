@@ -33,11 +33,11 @@ export function AdminPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-          <ShieldCheck className="h-6 w-6 text-narmada-700" />
+        <h1 className="text-2xl font-bold text-[#F5FAF6] flex items-center gap-2">
+          <ShieldCheck className="h-6 w-6 text-[#88DECC]" />
           Authority Management & Audit Logs
         </h1>
-        <p className="text-sm text-slate-600 mt-1">
+        <p className="text-sm text-[#ECF1EF]/85 mt-1">
           Verify or resolve citizen pollution reports and review platform activity logs.
         </p>
       </div>

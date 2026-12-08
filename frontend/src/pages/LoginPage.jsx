@@ -28,7 +28,7 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
+    <div className="relative z-10 min-h-screen flex items-center justify-center bg-transparent px-4">
       <div className="w-full max-w-md bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-xl bg-narmada-700 text-white flex items-center justify-center">

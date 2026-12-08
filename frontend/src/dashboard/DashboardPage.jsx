@@ -67,11 +67,11 @@ export function DashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-            <Waves className="h-6 w-6 text-narmada-700" />
+          <h1 className="text-2xl font-bold text-[#F5FAF6] flex items-center gap-2">
+            <Waves className="h-6 w-6 text-[#88DECC]" />
             Project Narmada – RiverSentry AI
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-[#ECF1EF]/85 mt-1">
             AI Environmental Intelligence Dashboard for the Narmada River Basin around Jabalpur.
           </p>
         </div>
@@ -102,6 +102,7 @@ export function DashboardPage() {
         </div>
       )}
 
+      {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
           <div className="flex items-center justify-between text-slate-500 text-xs font-semibold uppercase tracking-wide">
@@ -158,6 +159,7 @@ export function DashboardPage() {
         </div>
       </div>
 
+      {/* Main Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
           <div className="flex items-center justify-between mb-4">
@@ -213,6 +215,7 @@ export function DashboardPage() {
         </div>
       </div>
 
+      {/* Recent Reports Table */}
       <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-base font-bold text-slate-900">Recent Citizen & Authority Reports</h2>

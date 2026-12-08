@@ -65,11 +65,11 @@ export function DetectionPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-          <Camera className="h-6 w-6 text-narmada-700" />
+        <h1 className="text-2xl font-bold text-[#F5FAF6] flex items-center gap-2">
+          <Camera className="h-6 w-6 text-[#88DECC]" />
           Module 1: AI Visible Waste Detection & Reporting
         </h1>
-        <p className="text-sm text-slate-600 mt-1">
+        <p className="text-sm text-[#ECF1EF]/85 mt-1">
           Upload a Narmada river photograph to detect visible floating waste, compute confidence scores, and pin it on the map.
         </p>
       </div>
@@ -77,6 +77,7 @@ export function DetectionPage() {
       <DisclaimerBanner compact />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Form */}
         <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
           <h2 className="text-base font-bold text-slate-900">Submit Pollution Report</h2>
 
@@ -171,6 +172,7 @@ export function DetectionPage() {
           </button>
         </form>
 
+        {/* Preview & AI Results */}
         <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
           <h2 className="text-base font-bold text-slate-900">AI Detection Output</h2>
 

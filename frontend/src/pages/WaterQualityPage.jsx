@@ -95,11 +95,11 @@ export function WaterQualityPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-          <Droplets className="h-6 w-6 text-teal-600" />
+        <h1 className="text-2xl font-bold text-[#F5FAF6] flex items-center gap-2">
+          <Droplets className="h-6 w-6 text-[#88DECC]" />
           Module 3: Water Quality Intelligence & Anomaly Detection
         </h1>
-        <p className="text-sm text-slate-600 mt-1">
+        <p className="text-sm text-[#ECF1EF]/85 mt-1">
           Analyze pH, Dissolved Oxygen (DO), and Turbidity using Isolation Forest anomaly detection.
         </p>
       </div>
@@ -204,6 +204,7 @@ export function WaterQualityPage() {
         </form>
       </div>
 
+      {/* Readings Table */}
       <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm overflow-x-auto">
         <h2 className="text-base font-bold text-slate-900 mb-3">Station Readings & Isolation Forest Flags</h2>
         <table className="w-full text-left text-sm">
