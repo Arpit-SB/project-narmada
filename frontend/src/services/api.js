@@ -1,4 +1,13 @@
-const API_BASE = import.meta.env.VITE_API_URL || "";
+const DEFAULT_GITHUB_PAGES_API =
+  typeof window !== "undefined" && window.location.hostname.endsWith("github.io")
+    ? "http://127.0.0.1:8000"
+    : "";
+
+const API_BASE = (
+  (typeof window !== "undefined" && localStorage.getItem("riversentry_api_url")) ||
+  import.meta.env.VITE_API_URL ||
+  DEFAULT_GITHUB_PAGES_API
+).replace(/\/+$/, "");
 
 function getAuthHeaders(extra = {}) {
   const token = localStorage.getItem("riversentry_token");
@@ -32,6 +41,7 @@ async function request(path, options = {}) {
 export const api = {
   baseUrl: API_BASE,
 
+  // Auth
   login: (email, password) =>
     request("/api/auth/login", {
       method: "POST",
@@ -48,11 +58,13 @@ export const api = {
 
   me: () => request("/api/auth/me"),
 
+  // Ghats & Overview
   getGhats: () => request("/api/ghats"),
   getOverview: () => request("/api/analytics/overview"),
   getRecommendations: () => request("/api/recommendations"),
   getActivityLogs: () => request("/api/activity-logs"),
 
+  // Module 1: Detection & Reports
   previewDetection: (formData) =>
     request("/api/detect", {
       method: "POST",
@@ -81,8 +93,10 @@ export const api = {
       body: JSON.stringify({ status }),
     }),
 
+  // Module 2: Hotspots
   getHotspots: () => request("/api/hotspots"),
 
+  // Module 3: Water Quality
   getWaterReadings: (params = {}) => {
     const query = new URLSearchParams();
     Object.entries(params).forEach(([k, v]) => {
@@ -99,11 +113,13 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
+  // Module 4: PDF Export
   downloadPdfUrl: (location = "") => {
     const qs = location ? `?location=${encodeURIComponent(location)}` : "";
     return `${API_BASE}/api/reports/export/pdf${qs}`;
   },
 
+  // Module 5: AI Assistant
   queryAssistant: (question, locationFilter = "") =>
     request("/api/assistant/query", {
       method: "POST",
