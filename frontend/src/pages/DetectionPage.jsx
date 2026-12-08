@@ -53,6 +53,11 @@ export function DetectionPage() {
         formData.append("image", file);
       }
       const created = await api.createReport(formData);
+      try {
+        localStorage.setItem("riversentry_pending_admin_alert", JSON.stringify(created));
+      } catch {
+        // Ignore storage errors
+      }
       setResultReport(created);
       setDescription("");
     } catch (err) {

@@ -1,25 +1,109 @@
-import React, { useEffect, useState } from "react";
-import { ShieldCheck } from "lucide-react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { AlertTriangle, MapPin, ShieldCheck, X } from "lucide-react";
 import { api } from "../services/api";
 import { StatusBadge } from "../components/StatusBadge";
+
+const LAST_ALERT_KEY = "riversentry_last_alerted_report_id";
+const PENDING_ALERT_KEY = "riversentry_pending_admin_alert";
+const ALERT_DURATION_SECONDS = 5;
 
 export function AdminPage() {
   const [reports, setReports] = useState([]);
   const [logs, setLogs] = useState([]);
   const [error, setError] = useState("");
+  const [warningReport, setWarningReport] = useState(null);
+  const [secondsLeft, setSecondsLeft] = useState(ALERT_DURATION_SECONDS);
 
-  const loadAdminData = () => {
+  const lastSeenIdRef = useRef(
+    Number(localStorage.getItem(LAST_ALERT_KEY) || "0")
+  );
+  const initializedRef = useRef(false);
+  const dismissTimerRef = useRef(null);
+  const countdownTimerRef = useRef(null);
+
+  const clearAlertTimers = () => {
+    if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
+    if (countdownTimerRef.current) clearInterval(countdownTimerRef.current);
+  };
+
+  const triggerRedWarning = useCallback((report) => {
+    if (!report) return;
+    clearAlertTimers();
+
+    const nextId = Math.max(lastSeenIdRef.current, Number(report.id || 0));
+    lastSeenIdRef.current = nextId;
+    try {
+      localStorage.setItem(LAST_ALERT_KEY, String(nextId));
+    } catch {
+      // Ignore storage errors
+    }
+
+    setWarningReport(report);
+    setSecondsLeft(ALERT_DURATION_SECONDS);
+
+    countdownTimerRef.current = setInterval(() => {
+      setSecondsLeft((prev) => (prev > 1 ? prev - 1 : 0));
+    }, 1000);
+
+    dismissTimerRef.current = setTimeout(() => {
+      setWarningReport(null);
+      clearAlertTimers();
+    }, ALERT_DURATION_SECONDS * 1000);
+  }, []);
+
+  const dismissWarning = () => {
+    setWarningReport(null);
+    clearAlertTimers();
+  };
+
+  const loadAdminData = useCallback(() => {
     Promise.all([api.getReports(), api.getActivityLogs()])
       .then(([reps, logList]) => {
         setReports(reps);
         setLogs(logList);
+
+        if (reps.length > 0) {
+          const newest = reps.reduce((max, r) => (r.id > max.id ? r : max), reps[0]);
+
+          if (!initializedRef.current) {
+            initializedRef.current = true;
+            if (lastSeenIdRef.current === 0) {
+              lastSeenIdRef.current = newest.id;
+              localStorage.setItem(LAST_ALERT_KEY, String(newest.id));
+            } else if (newest.id > lastSeenIdRef.current) {
+              triggerRedWarning(newest);
+            }
+          } else if (newest.id > lastSeenIdRef.current) {
+            triggerRedWarning(newest);
+          }
+        } else {
+          initializedRef.current = true;
+        }
       })
       .catch((err) => setError(err.message));
-  };
+  }, [triggerRedWarning]);
 
   useEffect(() => {
+    try {
+      const pendingRaw = localStorage.getItem(PENDING_ALERT_KEY);
+      if (pendingRaw) {
+        localStorage.removeItem(PENDING_ALERT_KEY);
+        const pendingReport = JSON.parse(pendingRaw);
+        initializedRef.current = true;
+        triggerRedWarning(pendingReport);
+      }
+    } catch {
+      // Ignore malformed storage payload
+    }
+
     loadAdminData();
-  }, []);
+    const pollTimer = setInterval(loadAdminData, 3000);
+
+    return () => {
+      clearInterval(pollTimer);
+      clearAlertTimers();
+    };
+  }, [loadAdminData, triggerRedWarning]);
 
   const handleStatusChange = async (reportId, nextStatus) => {
     try {
@@ -32,6 +116,95 @@ export function AdminPage() {
 
   return (
     <div className="space-y-6">
+      {/* Full-Screen Red Warning Pop-up on New Waste Report (Auto-dismisses in 5s) */}
+      {warningReport && (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="waste-warning-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-red-700/95 backdrop-blur-sm p-4 sm:p-8 text-white"
+        >
+          <div className="w-full max-w-2xl rounded-2xl border-2 border-red-200 bg-red-800/95 p-6 sm:p-8 shadow-2xl space-y-5">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="h-12 w-12 rounded-full bg-red-600 border border-red-200 flex items-center justify-center animate-pulse shrink-0">
+                  <AlertTriangle className="h-7 w-7 text-white" />
+                </div>
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-widest text-red-200">
+                    Live Pollution Alert • Auto-closing in {secondsLeft}s
+                  </div>
+                  <h2 id="waste-warning-title" className="text-2xl font-extrabold text-white">
+                    WARNING: New Waste Reported
+                  </h2>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={dismissWarning}
+                aria-label="Close warning"
+                className="rounded-lg p-1.5 text-red-100 hover:bg-red-600/70"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="rounded-xl bg-red-950/60 border border-red-300/40 p-4 space-y-3">
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-wide text-red-200">
+                  Location
+                </div>
+                <div className="text-base font-bold text-white mt-0.5">
+                  #{warningReport.id} — {warningReport.location_name}
+                </div>
+              </div>
+
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-wide text-red-200">
+                  Report Description
+                </div>
+                <p className="text-sm sm:text-base text-white mt-1 leading-relaxed">
+                  {warningReport.description}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div className="rounded-lg bg-red-900/80 border border-red-300/30 px-3.5 py-2.5 flex items-center gap-2">
+                  <MapPin className="h-4 w-4 text-red-200 shrink-0" />
+                  <div>
+                    <div className="text-[11px] uppercase text-red-200 font-semibold">Latitude</div>
+                    <div className="text-sm font-mono font-bold text-white">
+                      {warningReport.latitude}
+                    </div>
+                  </div>
+                </div>
+                <div className="rounded-lg bg-red-900/80 border border-red-300/30 px-3.5 py-2.5 flex items-center gap-2">
+                  <MapPin className="h-4 w-4 text-red-200 shrink-0" />
+                  <div>
+                    <div className="text-[11px] uppercase text-red-200 font-semibold">Longitude</div>
+                    <div className="text-sm font-mono font-bold text-white">
+                      {warningReport.longitude}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between text-xs text-red-100">
+              <span>This warning popup will disappear automatically after 5 seconds.</span>
+              <button
+                type="button"
+                onClick={dismissWarning}
+                className="px-3.5 py-1.5 rounded-lg bg-white text-red-800 font-bold hover:bg-red-50"
+              >
+                Dismiss ({secondsLeft}s)
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div>
         <h1 className="text-2xl font-bold text-[#F5FAF6] flex items-center gap-2">
           <ShieldCheck className="h-6 w-6 text-[#88DECC]" />
